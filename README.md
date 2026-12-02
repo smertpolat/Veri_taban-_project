@@ -20,6 +20,10 @@ Veritabanını tarayıcıda incelemek için `http://localhost:8081` adresindeki 
 
 Compose, bilgisayardaki mevcut PostgreSQL `otel_db` veritabanına bağlanır. Yerel `.env` dosyasındaki `OTEL_DB_PASSWORD` kullanılır; bu dosya Git'e eklenmez. Docker Desktop'ın çalışması ve PostgreSQL'in 5432 portundan erişilebilir olması gerekir.
 
+## Backend otomatik testleri
+
+`backend` klasöründe `mvn test` çalıştır. JUnit iş senaryosunu kurar, Mockito repository katmanını taklit eder ve service sonucunu doğrular. Böylece testler gerçek veritabanındaki kayıtları değiştirmeden rezervasyon, resepsiyon ve ek hizmet kurallarını kontrol eder. Bu hızlı testler `src/test/java/com/otel/unit/service` altında tutulur; ileride gerçek veritabanıyla çalışacak testler `integration` altında ayrı tutulabilir.
+
 ## Bu projede Codex'i OmniRoute ile açma
 
 PowerShell'i proje kökünde açıp `omniroute launch-codex -- -m codex/gpt-5.6-sol` çalıştır. Komut Codex CLI'yi bu klasörde başlatır ve model isteklerini yerelde çalışan OmniRoute'a yönlendirir. OmniRoute'un önce çalışıyor olması gerekir; `omniroute health` ile durumunu kontrol edebilirsin. Bu yöntem otel uygulamasının frontend veya backend çalışma biçimini değiştirmez. Codex masaüstündeki açık sohbetin sağlayıcısını değiştirmez; OmniRoute üzerinden yeni bir Codex CLI oturumu açar.

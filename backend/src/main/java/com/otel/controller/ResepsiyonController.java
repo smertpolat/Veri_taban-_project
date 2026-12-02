@@ -1,6 +1,7 @@
 package com.otel.controller;
 
 import com.otel.entity.GunlukHareket;
+import com.otel.entity.EkHizmet;
 import org.springframework.web.bind.annotation.RequestBody;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.NotNull;
@@ -8,6 +9,7 @@ import jakarta.validation.constraints.Positive;
 import jakarta.validation.Valid;
 import com.otel.entity.KonaklamaTutari;
 import com.otel.service.ResepsiyonService;
+import com.otel.service.EkHizmetYonetimService;
 import java.util.List;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
@@ -23,6 +25,11 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/resepsiyon")
 public class ResepsiyonController {
+    @GetMapping("/ek-hizmetler")
+    public List<EkHizmet> hizmetler() {
+        return hizmetler.listele();
+    }
+
     @PostMapping("/konaklamalar/{id}/hizmetler")
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, Long> hizmetEkle(@PathVariable long id,
@@ -52,9 +59,11 @@ public class ResepsiyonController {
     }
 
     private final ResepsiyonService resepsiyon;
+    private final EkHizmetYonetimService hizmetler;
 
-    public ResepsiyonController(ResepsiyonService resepsiyon) {
+    public ResepsiyonController(ResepsiyonService resepsiyon, EkHizmetYonetimService hizmetler) {
         this.resepsiyon = resepsiyon;
+        this.hizmetler = hizmetler;
     }
 
     @GetMapping("/gunluk-giris-cikis")

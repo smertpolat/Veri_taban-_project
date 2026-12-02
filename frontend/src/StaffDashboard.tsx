@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
-import { ArrowDownRight, ArrowUpRight, BedDouble, CalendarDays, CheckCircle2, CircleDollarSign, DoorOpen, Hotel, LogOut, RefreshCw, Sparkles, UsersRound } from 'lucide-react'
+import { ArrowDownRight, ArrowUpRight, BedDouble, CalendarDays, CheckCircle2, CircleDollarSign, DoorOpen, Hotel, LogOut, Plus, ReceiptText, RefreshCw, Sparkles, UsersRound, X } from 'lucide-react'
 
 type Role = 'yonetici' | 'resepsiyon'
 type Report = { doluOdaGecesi: number; toplamOdaGecesi: number; dolulukYuzdesi: number; gelir: number }
 type RoomStatus = { id: number; numara: string; kat: number; odaTipi: string; durum: string; sonTemizlikZamani: string | null }
 type Movement = { rezervasyonId: number; ad: string; soyad: string; odaNumarasi: string; tur: 'giris' | 'cikis'; tarih: string; konaklamaId: number | null }
+type ExtraService = { id: number; ad: string; birimFiyat: number }
+type StayTotal = { odaTutari: number; hizmetTutari: number; toplam: number }
 
 const monthNow = new Date().toLocaleDateString('sv-SE').slice(0, 7)
 const monthName = (value: string) => new Date(`${value}-01T00:00:00`).toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' })
@@ -28,6 +30,9 @@ export default function StaffDashboard({ role, username, onLogout }: { role: Rol
   const [busyId, setBusyId] = useState<number | null>(null)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+  const [services, setServices] = useState<ExtraService[]>([])
+  const [selected, setSelected] = useState<Movement | null>(null)
+  const [total, setTotal] = useState<StayTotal | null>(null)
   const isManager = role === 'yonetici'
 
   useEffect(() => {
@@ -50,10 +55,12 @@ export default function StaffDashboard({ role, username, onLogout }: { role: Rol
           const [newReport, newRooms] = await Promise.all([reportResponse.json() as Promise<Report>, roomsResponse.json() as Promise<RoomStatus[]>])
           if (active) { setReport(newReport); setRooms(newRooms) }
         } else {
-          const response = await fetch('/api/resepsiyon/gunluk-giris-cikis', { headers })
-          if (!response.ok) throw new Error('Günlük hareketler yüklenemedi. Yeniden deneyin.')
-          const data = await response.json() as Movement[]
-          if (active) setMovements(data)
+          const [movementResponse, serviceResponse] = await Promise.all([
+            fetch('/api/resepsiyon/gunluk-giris-cikis', { headers }), fetch('/api/resepsiyon/ek-hizmetler', { headers }),
+          ])
+          if (!movementResponse.ok || !serviceResponse.ok) throw new Error('Günlük hareketler yüklenemedi. Yeniden deneyin.')
+          const [data, serviceData] = await Promise.all([movementResponse.json() as Promise<Movement[]>, serviceResponse.json() as Promise<ExtraService[]>])
+          if (active) { setMovements(data); setServices(serviceData) }
         }
       } catch (reason) {
         if (active) setError(reason instanceof Error ? reason.message : 'Bilgiler yüklenemedi.')
@@ -81,6 +88,34 @@ export default function StaffDashboard({ role, username, onLogout }: { role: Rol
     } finally {
       setBusyId(null)
     }
+  }
+
+  async function showStay(item: Movement) {
+    if (!item.konaklamaId) return
+    setSelected(item); setTotal(null); setError('')
+    const response = await fetch(`/api/resepsiyon/konaklamalar/${item.konaklamaId}/tutar`, { headers: { Authorization: `Bearer ${sessionStorage.getItem('otelToken')}` } })
+    if (response.ok) setTotal(await response.json() as StayTotal)
+    else setError('Konaklama tutarı yüklenemedi.')
+  }
+
+  async function addService(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!selected?.konaklamaId) return
+    setBusyId(selected.konaklamaId); setError('')
+    const values = new FormData(event.currentTarget)
+    const response = await fetch(`/api/resepsiyon/konaklamalar/${selected.konaklamaId}/hizmetler`, { method: 'POST', headers: { Authorization: `Bearer ${sessionStorage.getItem('otelToken')}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ hizmetId: Number(values.get('hizmetId')), adet: Number(values.get('adet')) }) })
+    setBusyId(null)
+    if (!response.ok) { setError('Ek hizmet kaydedilemedi.'); return }
+    setNotice('Ek hizmet konaklamaya eklendi.'); await showStay(selected)
+  }
+
+  async function checkOut(payment: 'nakit' | 'kart') {
+    if (!selected?.konaklamaId) return
+    setBusyId(selected.konaklamaId); setError('')
+    const response = await fetch(`/api/resepsiyon/konaklamalar/${selected.konaklamaId}/check-out`, { method: 'POST', headers: { Authorization: `Bearer ${sessionStorage.getItem('otelToken')}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ odemeTuru: payment }) })
+    setBusyId(null)
+    if (!response.ok) { setError('Çıkış kaydedilemedi. Konaklama durumunu kontrol edin.'); return }
+    setNotice(`${selected.ad} ${selected.soyad} için çıkış ve ${payment} ödeme kaydedildi.`); setSelected(null); setRefresh(value => value + 1)
   }
 
   const arrivals = movements.filter(item => item.tur === 'giris')
@@ -116,8 +151,9 @@ export default function StaffDashboard({ role, username, onLogout }: { role: Rol
           <article><span className="stat-icon"><CheckCircle2 size={22} aria-hidden="true" /></span><small>Giriş kaydı açılan</small><strong>{loading ? '…' : arrivals.filter(item => item.konaklamaId !== null).length}</strong><p>Bugünkü varışlardan</p></article>
         </div>
         <section className="staff-panel" aria-labelledby="movements-heading"><div className="staff-panel-heading"><div><span className="eyebrow">Resepsiyon listesi</span><h2 id="movements-heading">Giriş ve çıkışlar</h2></div><span className="result-count">{movements.length} kayıt</span></div>
-          {loading ? <p role="status">Günlük hareketler yükleniyor…</p> : movements.length === 0 ? <div className="staff-empty"><CalendarDays size={30} aria-hidden="true" /><h3>Bugün planlanan hareket yok.</h3><p>Yeni giriş ve çıkışlar burada görünecek.</p></div> : <ul className="movement-list">{movements.map(item => <li key={`${item.tur}-${item.rezervasyonId}`}><span className={`movement-icon ${item.tur}`}>{item.tur === 'giris' ? <ArrowDownRight size={20} aria-hidden="true" /> : <ArrowUpRight size={20} aria-hidden="true" />}</span><div><span className="eyebrow">Rezervasyon #{item.rezervasyonId} · Oda {item.odaNumarasi}</span><h3>{item.ad} {item.soyad}</h3><span className="movement-kind"><UsersRound size={14} aria-hidden="true" /> {item.tur === 'giris' ? 'Bugünkü giriş' : 'Bugünkü çıkış'}</span></div>{item.tur === 'giris' && (item.konaklamaId ? <span className="staff-status bos"><CheckCircle2 size={15} aria-hidden="true" /> Giriş yapıldı</span> : <button type="button" onClick={() => checkIn(item.rezervasyonId)} disabled={busyId !== null}>{busyId === item.rezervasyonId ? 'Kaydediliyor…' : 'Giriş yap'}</button>)}</li>)}</ul>}
+          {loading ? <p role="status">Günlük hareketler yükleniyor…</p> : movements.length === 0 ? <div className="staff-empty"><CalendarDays size={30} aria-hidden="true" /><h3>Bugün planlanan hareket yok.</h3><p>Yeni giriş ve çıkışlar burada görünecek.</p></div> : <ul className="movement-list">{movements.map(item => <li key={`${item.tur}-${item.rezervasyonId}`}><span className={`movement-icon ${item.tur}`}>{item.tur === 'giris' ? <ArrowDownRight size={20} aria-hidden="true" /> : <ArrowUpRight size={20} aria-hidden="true" />}</span><div><span className="eyebrow">Rezervasyon #{item.rezervasyonId} · Oda {item.odaNumarasi}</span><h3>{item.ad} {item.soyad}</h3><span className="movement-kind"><UsersRound size={14} aria-hidden="true" /> {item.tur === 'giris' ? 'Bugünkü giriş' : 'Bugünkü çıkış'}</span></div>{item.konaklamaId ? <button type="button" onClick={() => showStay(item)}><ReceiptText size={16} aria-hidden="true" /> İşlemler</button> : item.tur === 'giris' && <button type="button" onClick={() => checkIn(item.rezervasyonId)} disabled={busyId !== null}>{busyId === item.rezervasyonId ? 'Kaydediliyor…' : 'Giriş yap'}</button>}</li>)}</ul>}
         </section>
+        {selected?.konaklamaId && <section className="stay-panel" aria-labelledby="stay-heading"><img src="/images/deluxe-room.jpg" alt="Otel odasında hazırlanan konaklama hizmetleri" width="1672" height="941" /><div className="stay-panel-content"><button className="stay-close" type="button" onClick={() => setSelected(null)} aria-label="İşlem panelini kapat"><X size={20} /></button><span className="eyebrow">Oda {selected.odaNumarasi} · Konaklama #{selected.konaklamaId}</span><h2 id="stay-heading">{selected.ad} {selected.soyad}</h2><div className="stay-total" aria-live="polite"><span>Oda <strong>{total ? money(Number(total.odaTutari)) : '…'}</strong></span><span>Hizmet <strong>{total ? money(Number(total.hizmetTutari)) : '…'}</strong></span><span>Toplam <strong>{total ? money(Number(total.toplam)) : '…'}</strong></span></div><form className="service-form" onSubmit={addService}><label htmlFor="service">Ek hizmet</label><select id="service" name="hizmetId" required>{services.map(service => <option key={service.id} value={service.id}>{service.ad} · {money(Number(service.birimFiyat))}</option>)}</select><label htmlFor="quantity">Adet</label><input id="quantity" name="adet" type="number" min="1" max="99" defaultValue="1" required /><button type="submit" disabled={busyId !== null || services.length === 0}><Plus size={17} aria-hidden="true" /> Hizmet ekle</button></form>{selected.tur === 'cikis' && <div className="checkout-actions"><p>Ödeme türünü seçerek konaklamayı kapatın.</p><button type="button" onClick={() => checkOut('nakit')} disabled={busyId !== null}>Nakit ödeme</button><button type="button" onClick={() => checkOut('kart')} disabled={busyId !== null}>Kartla ödeme</button></div>}</div></section>}
       </>}
     </div>
   </main>
