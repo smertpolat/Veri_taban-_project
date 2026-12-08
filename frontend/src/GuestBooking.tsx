@@ -12,6 +12,13 @@ type Reservation = {
   durum: string
 }
 type Search = { giris: string; cikis: string; kisi: number }
+type Stay = {
+  rezervasyonId: number
+  odaNumarasi: string
+  girisZamani: string
+  cikisZamani: string
+  odenenTutar: number
+}
 
 const today = new Date().toLocaleDateString('sv-SE')
 const statusText: Record<string, string> = {
@@ -30,6 +37,8 @@ const roomImage = (name: string) => {
   return Object.entries(roomImages).find(([type]) => key.includes(type))?.[1] ?? '/images/hotel-hero.jpg'
 }
 const formatDate = (value: string) => new Date(`${value}T00:00:00`).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', year: 'numeric' })
+const stayDate = new Intl.DateTimeFormat('tr-TR', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Istanbul' })
+const stayPrice = new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' })
 
 export default function GuestBooking({ username, onLogout }: { username: string; onLogout: () => void }) {
   const [roomTypes, setRoomTypes] = useState<RoomType[]>([])
@@ -41,6 +50,26 @@ export default function GuestBooking({ username, onLogout }: { username: string;
   const [busyId, setBusyId] = useState<number | null>(null)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+  const [stays, setStays] = useState<Stay[] | null>(null)
+  const [historyError, setHistoryError] = useState(false)
+  const [historyRefresh, setHistoryRefresh] = useState(0)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    setHistoryError(false)
+    setStays(null)
+    fetch('/api/rezervasyonlar/konaklama-gecmisi', {
+      headers: { Authorization: `Bearer ${sessionStorage.getItem('otelToken')}` },
+      signal: controller.signal,
+    }).then(async response => {
+      if (!response.ok) throw new Error()
+      const history = await response.json() as Stay[]
+      if (!controller.signal.aborted) setStays(history)
+    }).catch(() => {
+      if (!controller.signal.aborted) setHistoryError(true)
+    })
+    return () => controller.abort()
+  }, [historyRefresh])
 
   useEffect(() => {
     const token = sessionStorage.getItem('otelToken')
@@ -147,18 +176,21 @@ export default function GuestBooking({ username, onLogout }: { username: string;
   return (
     <main id="main" className="guest-page">
       <section className="guest-hero" aria-label="Konaklama planlama">
-        <img src="/images/hotel-hero.jpg" alt="Deniz kıyısında gün batımında bir otel" width="1672" height="941" />
         <div className="guest-hero-content">
-          <span className="eyebrow light">Misafir hesabı · Merhaba, {username}</span>
-          <h1>Konaklamanızı<br /><em>planlayın.</em></h1>
-          <p>Tarihleri seçin, size uygun odayı bulun.</p>
+          <p>Merhaba, {username}</p>
+          <h1>Misafir hesabım</h1>
         </div>
         <button className="hero-logout" type="button" onClick={onLogout}><LogOut size={17} aria-hidden="true" /> Çıkış yap</button>
       </section>
+      <nav className="guest-nav" aria-label="Misafir işlemleri">
+        <a href="#search-heading">Oda ara</a>
+        <a href="#reservations-heading">Rezervasyonlarım</a>
+        <a href="#history-heading">Konaklama geçmişi</a>
+      </nav>
       {error && <p className="page-message error" role="alert">{error}</p>}
       {notice && <p className="page-message success" role="status">{notice}</p>}
       <section className="booking-panel" aria-labelledby="search-heading">
-        <div className="panel-title"><span className="panel-icon"><Search size={20} aria-hidden="true" /></span><div><span className="eyebrow">Bir sonraki konaklamanız</span><h2 id="search-heading">Uygun oda ara</h2></div></div>
+        <div className="panel-title"><h2 id="search-heading">Uygun oda ara</h2></div>
         {loading ? <p role="status">Oda tipleri yükleniyor…</p> : (
           <form onSubmit={findRooms} aria-busy={searching}>
             <fieldset className="room-choice-fieldset">
@@ -204,13 +236,12 @@ export default function GuestBooking({ username, onLogout }: { username: string;
         )}
       </section>
       <section className="booking-panel" aria-labelledby="reservations-heading">
-        <div className="panel-title"><span className="panel-icon"><CalendarDays size={20} aria-hidden="true" /></span><div><span className="eyebrow">Planlarınız</span><h2 id="reservations-heading">Rezervasyonlarım</h2></div></div>
+        <div className="panel-title"><h2 id="reservations-heading">Rezervasyonlarım</h2></div>
         {loading ? <p role="status">Rezervasyonlar yükleniyor…</p> : reservations.length === 0 ? (
           <div className="reservation-empty"><img src="/images/suite-room.jpg" alt="Deniz manzaralı suit oda için örnek görsel" width="1672" height="941" loading="lazy" /><div><ClipboardCheck size={24} aria-hidden="true" /><h3>İlk konaklamanız burada başlasın.</h3><p>Bir oda ve tarih seçtiğinizde rezervasyonunuz burada görünecek.</p><a href="#search-heading">Odalara göz at <ArrowRight size={16} aria-hidden="true" /></a></div></div>
         ) : (
           <ul className="reservation-list">
             {reservations.map(item => <li key={item.id}>
-              <img src="/images/hotel-hero.jpg" alt="Otelin dış görünümü" width="1672" height="941" loading="lazy" />
               <div className="reservation-details"><span className="eyebrow">Rezervasyon #{item.id}</span><strong>{formatDate(item.girisTarihi)} – {formatDate(item.cikisTarihi)}</strong><span><UsersRound size={15} aria-hidden="true" /> {item.kisiSayisi} kişi</span></div>
               <span className={`status-badge ${item.durum}`}>
                 {item.durum === 'iptal' ? <XCircle size={15} aria-hidden="true" /> : <CheckCircle2 size={15} aria-hidden="true" />}
@@ -222,6 +253,23 @@ export default function GuestBooking({ username, onLogout }: { username: string;
             </li>)}
           </ul>
         )}
+      </section>
+      <section className="booking-panel" aria-labelledby="history-heading">
+        <div className="panel-title"><h2 id="history-heading">Konaklama geçmişi</h2></div>
+        {historyError ? <div className="history-feedback">
+          <p role="alert">Konaklama geçmişi yüklenemedi.</p>
+          <button className="secondary-button" type="button" onClick={() => setHistoryRefresh(value => value + 1)}>Tekrar dene</button>
+        </div> : stays === null ? <p role="status">Konaklama geçmişi yükleniyor…</p> : stays.length === 0 ? <p>Henüz tamamlanmış konaklamanız yok.</p> :
+          <ul className="history-list">
+            {stays.map(stay => <li key={stay.rezervasyonId}>
+              <div><strong>Oda {stay.odaNumarasi}</strong><small>Rezervasyon #{stay.rezervasyonId}</small></div>
+              <dl>
+                <div><dt>Giriş</dt><dd><time dateTime={stay.girisZamani}>{stayDate.format(new Date(stay.girisZamani))}</time></dd></div>
+                <div><dt>Çıkış</dt><dd><time dateTime={stay.cikisZamani}>{stayDate.format(new Date(stay.cikisZamani))}</time></dd></div>
+                <div><dt>Ödenen tutar</dt><dd>{stayPrice.format(stay.odenenTutar)}</dd></div>
+              </dl>
+            </li>)}
+          </ul>}
       </section>
     </main>
   )

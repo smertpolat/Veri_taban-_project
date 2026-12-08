@@ -8,7 +8,7 @@ Projenin veritabanı PostgreSQL, backend uygulaması Java 21 ve Spring Boot ile 
 - `backend/` içinde çalışan Spring Boot API'si bulunur. Controller HTTP isteklerini karşılar, Service iş kurallarını ve transaction sınırlarını yönetir, Repository SQL sorgularını çalıştırır. `entity` paketindeki Java record'ları verileri taşır.
 - Kayıt, JWT ile giriş, müsait oda arama, misafirin rezervasyon oluşturma/listeleme/iptal işlemleri ve resepsiyonun günlük liste, check-in, ek hizmet, tutar ve check-out işlemleri tamamlandı.
 - Yönetici için oda tipi, oda, sezon fiyatı, ek hizmet, personel ve hesap yönetimi ile aylık doluluk/gelir ve güncel oda durumu raporları tamamlandı. Misafirin konaklama geçmişi API'si de tamamlandı.
-- React frontend `frontend/` klasöründe. Misafir rezervasyonu, yönetici raporları ve oda durumu özeti, resepsiyonun günlük hareket, check-in, ek hizmet ve check-out ekranları hazır. Yönetici panelindeki **Kayıt yönetimi** bölümünden odalar, oda tipleri, sezon fiyatları, ek hizmetler, personel ve personel giriş hesapları yönetilebilir.
+- React frontend `frontend/` klasöründe. Misafir hesabında oda arama, rezervasyon, iptal ve tamamlanan konaklamaların giriş/çıkış saatleri ile ödeme tutarı bulunur. Resepsiyon panelinde günlük hareketler, check-in, ek hizmet ve check-out işlemleri yer alır. Yönetici paneli raporları, güncel oda durumlarını ve **Kayıt yönetimi** bölümünü içerir.
 
 ## Docker ile tek komutta çalıştırma
 
@@ -368,4 +368,6 @@ Korumalı adreslerde token eksik veya geçersizse `401`, rol uygun değilse `403
 
 Geliştirme sırasında geçici PostgreSQL üzerinde kayıt/giriş, tekrar kayıt sırasında rollback, JWT kontrolü, rezervasyon çakışması ve sahipliği, resepsiyon rolü, check-in, ek hizmetin tutara dahil edilmesi, check-out sonrası ödeme ve oda durumu test edildi. Tekrar check-out'un ikinci ödeme oluşturmadığı ve kapalı konaklamaya hizmet eklenemediği doğrulandı.
 
-Bu HTTP kontrolleri PowerShell istekleriyle çalıştırıldı. Teslim edilecek Postman/Swagger koleksiyonu ve test videosu geliştirme planında bulunuyor.
+[Postman koleksiyonunu](docs/Otel.postman_collection.json) içe aktar. Koleksiyon değişkenlerinde yerel API adresini, test hesaplarını, tarihleri ve oda kimliklerini doldur. Her rol için giriş isteği JWT'yi, oluşturma istekleri ise dönen kayıt kimliğini ilgili değişkene yazar. Rezervasyon iptali ve check-out için ayrı test rezervasyonları kullan.
+
+[Arayüz demosu](docs/otel-demo.webm) giriş ekranını, misafir rezervasyonunu, resepsiyon hizmet kaydını, konaklama geçmişini ve yönetici kayıtlarını gösterir.

@@ -1,6 +1,6 @@
 import React, { useEffect, useState, type FormEvent } from 'react'
 import ReactDOM from 'react-dom/client'
-import { ArrowUpRight, BedDouble, CalendarDays, Hotel, MapPin, Sparkles } from 'lucide-react'
+import { ArrowUpRight, Hotel, MapPin } from 'lucide-react'
 import GuestBooking from './GuestBooking'
 import StaffDashboard from './StaffDashboard'
 import './style.css'
@@ -129,10 +129,8 @@ function App() {
         <div className="welcome">
           <img className="welcome-image" src="/images/hotel-hero.jpg" alt="Deniz kıyısında gün batımında bir otel" width="1672" height="941" />
           <div className="welcome-copy">
-            <span className="eyebrow light"><Sparkles size={15} aria-hidden="true" /> Özenle seçilmiş konaklama</span>
-            <h1>Yeni anılara<br /><em>yer açın.</em></h1>
+            <h1>Otel rezervasyonu</h1>
             <p>Size uygun odayı keşfedin, konaklamanızı kolayca planlayın.</p>
-            <span className="hero-location"><MapPin size={16} aria-hidden="true" /> Deniz kıyısında bir kaçamak</span>
           </div>
           <section className="login-card" aria-labelledby="login-heading">
           {checking ? (
@@ -146,7 +144,6 @@ function App() {
             </>
           ) : (
             <>
-              <span className="card-eyebrow"><span className="card-dot" /> Konaklamaya başlayın</span>
               <h2 id="login-heading">{registerMode ? 'Misafir kaydı' : 'Giriş yapın'}</h2>
               <p>{registerMode ? 'Bilgilerinizi girerek misafir hesabı oluşturun.' : 'Rezervasyonlarınıza ve konaklama bilgilerinize ulaşın.'}</p>
               {notice && <p className="form-notice" role="status">{notice}</p>}
@@ -192,20 +189,15 @@ function App() {
           )}
           </section>
         </div>
-        <div className="journey-strip" aria-label="Rezervasyon adımları">
-          <div><span><BedDouble size={20} aria-hidden="true" /></span><p><strong>Odanızı keşfedin</strong><small>Görsellerle oda tiplerini inceleyin</small></p></div>
-          <div><span><CalendarDays size={20} aria-hidden="true" /></span><p><strong>Tarihinizi seçin</strong><small>Size uygun günleri arayın</small></p></div>
-          <div><span><ArrowUpRight size={20} aria-hidden="true" /></span><p><strong>Planınızı oluşturun</strong><small>Rezervasyonunuzu hesabınızda görün</small></p></div>
-        </div>
         <section className="showcase" aria-labelledby="showcase-heading">
           <div className="section-heading">
-            <div><span className="eyebrow">Konaklama seçenekleri</span><h2 id="showcase-heading">Her yolculuğa uygun bir oda.</h2></div>
+            <div><h2 id="showcase-heading">Oda tipleri</h2></div>
             <p>Oda tiplerini giriş yaptıktan sonra tarih seçerek arayabilirsiniz.</p>
           </div>
           <div className="showcase-grid">
-            <figure><img src="/images/standard-room.jpg" alt="Standart oda tipi için örnek iç mekân" width="1672" height="941" loading="lazy" /><figcaption><span>01</span> Standart oda</figcaption></figure>
-            <figure><img src="/images/deluxe-room.jpg" alt="Deluxe oda tipi için örnek iç mekân" width="1672" height="941" loading="lazy" /><figcaption><span>02</span> Deluxe oda</figcaption></figure>
-            <figure><img src="/images/suite-room.jpg" alt="Suit oda tipi için örnek iç mekân" width="1672" height="941" loading="lazy" /><figcaption><span>03</span> Suit oda</figcaption></figure>
+            <figure><img src="/images/standard-room.jpg" alt="Standart oda tipi için örnek iç mekân" width="1672" height="941" loading="lazy" /><figcaption>Standart oda</figcaption></figure>
+            <figure><img src="/images/deluxe-room.jpg" alt="Deluxe oda tipi için örnek iç mekân" width="1672" height="941" loading="lazy" /><figcaption>Deluxe oda</figcaption></figure>
+            <figure><img src="/images/suite-room.jpg" alt="Suit oda tipi için örnek iç mekân" width="1672" height="941" loading="lazy" /><figcaption>Suit oda</figcaption></figure>
           </div>
         </section>
       </main>}

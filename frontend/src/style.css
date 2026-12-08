@@ -237,3 +237,100 @@ h1 em{color:#f4d9a3;font-weight:500}
 @media(max-width:1050px){.staff-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.reception-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.staff-room-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.staff-hero{min-height:330px}.staff-hero-content{padding:75px 20px 36px}.staff-hero h1{font-size:46px}.staff-hero .hero-logout{top:15px;right:20px}.staff-body{padding:28px 12px 0}.staff-toolbar h2{font-size:31px}.staff-stats,.reception-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.staff-stats article{padding:17px}.staff-stats strong{font-size:27px}.staff-stats article:last-child:nth-child(odd){grid-column:span 2}.staff-panel{padding:20px}.staff-room-grid{grid-template-columns:1fr}.staff-panel-heading h2{font-size:28px}.movement-list li{flex-wrap:wrap}.movement-list li>div{flex-basis:calc(100% - 60px)}.movement-list li>button,.movement-list li>.staff-status{margin-left:60px}.stay-panel{grid-template-columns:1fr}.stay-panel>img{height:180px;min-height:0}.stay-panel-content{padding:24px 18px}.stay-total{grid-template-columns:1fr}.service-form{grid-template-columns:1fr}.checkout-actions{align-items:stretch;flex-direction:column}.checkout-actions p{margin:0 0 5px}.checkout-actions button{width:100%}}
 @media(prefers-reduced-motion:reduce){.staff-hero-content,.staff-stats article,.stay-panel{animation:none}.staff-refresh,.staff-room-grid li,.movement-list li,.movement-list button{transition:none}}
+
+:root{
+  --hotel-paper:#f3f1e9;
+  --hotel-surface:#fcfbf7;
+  --hotel-ink:#202d29;
+  --hotel-muted:#56625b;
+  --hotel-green:#23443a;
+  --hotel-rule:#d6d9cd;
+  --hotel-width:1240px;
+  --hotel-gutter:clamp(18px,4vw,36px);
+  color:var(--hotel-ink);
+  background:var(--hotel-paper);
+}
+.site-header{height:68px;padding-inline:max(var(--hotel-gutter),calc((100% - var(--hotel-width))/2));background:var(--hotel-surface);border-color:var(--hotel-rule)}
+.brand-name,.brand-name span{color:var(--hotel-ink)}
+.brand-mark{background:var(--hotel-green);border-radius:4px}
+.welcome{min-height:540px;isolation:isolate;padding-inline:max(var(--hotel-gutter),calc((100% - var(--hotel-width))/2));background:var(--hotel-green)}
+.welcome:after{background:#172b22;opacity:.52;z-index:-1}
+.welcome-image{z-index:-2}
+.welcome h1{font-size:clamp(48px,6vw,84px);max-width:9ch}
+.login-card{background:var(--hotel-surface);border-radius:6px;box-shadow:none;animation:none}
+.login-card h2{margin-top:0}
+.login-card :is(h2,label),.login-card>p{color:var(--hotel-ink)}
+.login-card input,.search-form input,.staff-filter input,.manager-editor :is(input,select,textarea){background:var(--hotel-surface);border-color:var(--hotel-rule);border-radius:4px;color:var(--hotel-ink)}
+.login-card form>button,.search-form>button,.room-content>button,.movement-list button,.manager-nav button[aria-pressed=true],.manager-toolbar .manager-primary,.manager-actions .manager-primary{background:var(--hotel-green);border-color:var(--hotel-green);border-radius:4px}
+.login-card form>button:hover,.search-form>button:hover,.room-content>button:hover,.movement-list button:hover{background:#162f26;transform:none;box-shadow:none}
+.showcase{max-width:var(--hotel-width);padding:54px 0 64px;margin-inline:auto}
+.showcase-grid figure,.showcase-grid img{border-radius:4px}
+.showcase-grid figcaption{font-size:18px}
+.guest-page,.staff-page{background:var(--hotel-paper)}
+.guest-hero,.staff-hero{min-height:0;align-items:center;justify-content:space-between;gap:16px;padding:32px max(var(--hotel-gutter),calc((100% - var(--hotel-width))/2));background:var(--hotel-green);overflow:visible}
+.guest-hero:after,.staff-hero:after{content:none}
+.guest-hero-content,.staff-hero-content{padding:0;animation:none}
+.guest-hero h1,.staff-hero h1{font-size:clamp(35px,4.5vw,62px);line-height:1.05;margin:8px 0 0}
+.guest-hero-content>p,.staff-hero-content>p{font-size:14px;color:#e4eee7}
+.guest-hero .hero-logout,.staff-hero .hero-logout{position:static;flex:none;border-radius:4px}
+.guest-nav{display:flex;flex-wrap:wrap;gap:4px 22px;align-items:center;max-width:var(--hotel-width);margin:12px auto 0;border-bottom:1px solid var(--hotel-rule)}
+.guest-nav a{display:inline-flex;align-items:center;min-height:44px;color:var(--hotel-green);text-decoration:none;font-weight:700}
+.guest-nav a:hover{text-decoration:underline;text-underline-offset:4px}
+.staff-body,.booking-panel{max-width:var(--hotel-width)}
+.staff-body{padding-inline:0}
+.booking-panel,.staff-panel,.stay-panel{padding:24px;background:var(--hotel-surface);border:1px solid var(--hotel-rule);border-radius:6px;box-shadow:none}
+.booking-panel{margin-top:22px}
+.panel-title h2,.staff-panel-heading h2{margin:0;font-size:29px}
+.room-choice-body,.room-card,.reservation-empty,.search-form,.staff-empty{border-radius:5px;box-shadow:none}
+.room-choice-body:hover,.staff-room-grid li:hover{transform:none;box-shadow:none}
+.search-form,.manager-editor{background:#eeeee5;border-color:var(--hotel-rule)}
+.reservation-list,.manager-list,.movement-list{gap:0}
+.reservation-list li,.manager-list li,.movement-list li{border:0;border-top:1px solid var(--hotel-rule);border-radius:0;padding:15px 0}
+.reservation-details{flex:1 1 210px}
+.staff-stats{gap:0;border:1px solid var(--hotel-rule);border-radius:6px;background:var(--hotel-surface)}
+.staff-stats article{border:0;border-radius:0;box-shadow:none;background:transparent;animation:none}
+.staff-stats article+article{border-left:1px solid var(--hotel-rule)}
+.staff-stats .stat-icon{width:auto;height:auto;display:inline-flex;margin-bottom:10px;background:none;color:var(--hotel-green)}
+.staff-stats article:nth-child(4) .stat-icon{background:none;color:var(--hotel-green)}
+.staff-stats p{color:var(--hotel-muted)}
+.staff-room-grid li,.manager-editor,.manager-actions button,.manager-toolbar button,.manager-nav button,.staff-refresh{border-radius:4px;border-color:var(--hotel-rule)}
+.manager-actions .manager-danger{border-color:#902c29}
+.staff-room-grid li>div{padding:14px 16px}
+.staff-room-grid li{transition:none}
+.stay-panel{display:block;color:var(--hotel-ink);animation:none}
+.stay-panel-content{padding:0}
+.stay-panel h2,.stay-total strong{color:var(--hotel-ink)}
+.stay-close{top:0;right:0;border-color:var(--hotel-rule);background:transparent;color:var(--hotel-ink);border-radius:4px}
+.stay-total{background:var(--hotel-rule);border:1px solid var(--hotel-rule);border-radius:4px}
+.stay-total span{background:var(--hotel-paper);color:var(--hotel-muted)}
+.service-form label{display:block;margin-bottom:5px}
+.service-form :is(select,input){border-color:var(--hotel-rule);border-radius:4px}
+.service-form button,.checkout-actions button{background:var(--hotel-green);color:#fff;border-radius:4px}
+.checkout-actions{border-color:var(--hotel-rule)}
+.checkout-actions p{color:var(--hotel-muted)}
+.checkout-actions button:last-child{background:#fff;color:var(--hotel-green);border:1px solid var(--hotel-rule)}
+.history-list{list-style:none;margin:0;padding:0}
+.history-list li{display:grid;grid-template-columns:minmax(140px,.55fr) minmax(0,1.45fr);gap:18px;padding:16px 0;border-top:1px solid var(--hotel-rule)}
+.history-list small{display:block;margin-top:4px;color:var(--hotel-muted)}
+.history-list dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0}
+.history-list dt{font-size:.83rem;color:var(--hotel-muted)}
+.history-list dd{margin:4px 0 0;font-weight:700;font-variant-numeric:tabular-nums}
+.history-feedback{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.history-feedback p{margin:0}
+@media(max-width:1312px){
+  .showcase,.guest-nav,.staff-body,.booking-panel{margin-inline:var(--hotel-gutter)}
+}
+@media(max-width:1050px){
+  .staff-stats article:nth-child(3){border-left:0}
+  .staff-stats:not(.reception-stats) article:nth-child(n+3){border-top:1px solid var(--hotel-rule)}
+  .reception-stats article:nth-child(3){border-left:1px solid var(--hotel-rule)}
+}
+@media(max-width:700px){
+  .welcome{padding-block:42px}
+  .welcome-copy{margin-bottom:24px}
+  .guest-hero,.staff-hero{align-items:flex-start;flex-direction:column;padding-block:22px}
+  .booking-panel,.staff-panel,.stay-panel{padding:17px}
+  .reception-stats article:nth-child(3){border-left:0;border-top:1px solid var(--hotel-rule)}
+  .history-list li{grid-template-columns:1fr;gap:10px}
+  .history-list dl{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
