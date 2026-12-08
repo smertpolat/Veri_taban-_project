@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import ManagerRecords from './ManagerRecords'
 import { ArrowDownRight, ArrowUpRight, BedDouble, CalendarDays, CheckCircle2, CircleDollarSign, DoorOpen, Hotel, LogOut, Plus, ReceiptText, RefreshCw, Sparkles, UsersRound, X } from 'lucide-react'
 
 type Role = 'yonetici' | 'resepsiyon'
@@ -33,6 +34,7 @@ export default function StaffDashboard({ role, username, onLogout }: { role: Rol
   const [services, setServices] = useState<ExtraService[]>([])
   const [selected, setSelected] = useState<Movement | null>(null)
   const [total, setTotal] = useState<StayTotal | null>(null)
+  const [showRecords, setShowRecords] = useState(false)
   const isManager = role === 'yonetici'
 
   useEffect(() => {
@@ -129,7 +131,13 @@ export default function StaffDashboard({ role, username, onLogout }: { role: Rol
       <div className="staff-hero-content"><span className="eyebrow light"><Sparkles size={15} aria-hidden="true" /> {isManager ? 'Yönetim alanı' : 'Resepsiyon alanı'}</span><h1>{isManager ? 'Otelinize genel bakış.' : 'Bugünün akışı elinizde.'}</h1><p>Merhaba, {username}. {isManager ? 'Doluluk, gelir ve oda durumlarını tek yerden izleyin.' : 'Bugünkü giriş ve çıkışları kolayca takip edin.'}</p></div>
       <button className="hero-logout" type="button" onClick={onLogout}><LogOut size={17} aria-hidden="true" /> Çıkış yap</button>
     </section>
-    <div className="staff-body">
+    {isManager && <nav className="staff-body manager-workspace manager-nav" aria-label="Yönetici paneli">
+      <button type="button" aria-pressed={!showRecords} onClick={() => setShowRecords(false)}>Genel görünüm</button>
+      <button type="button" aria-pressed={showRecords} onClick={() => setShowRecords(true)}>Kayıt yönetimi</button>
+    </nav>}
+    {isManager && showRecords ? <div className="staff-body manager-body">
+      <ManagerRecords onChange={() => setRefresh(value => value + 1)} />
+    </div> : <div className="staff-body manager-body">
       <div className="staff-toolbar"><div><span className="eyebrow">{isManager ? 'Yönetim özeti' : 'Günlük operasyon'}</span><h2>{isManager ? 'Genel görünüm' : 'Bugünkü hareketler'}</h2></div><button className="staff-refresh" type="button" onClick={() => setRefresh(value => value + 1)} disabled={loading}><RefreshCw size={17} aria-hidden="true" /> Yenile</button></div>
       {error && <p className="page-message error" role="alert">{error}</p>}
       {notice && <p className="page-message success" role="status">{notice}</p>}
@@ -155,6 +163,6 @@ export default function StaffDashboard({ role, username, onLogout }: { role: Rol
         </section>
         {selected?.konaklamaId && <section className="stay-panel" aria-labelledby="stay-heading"><img src="/images/deluxe-room.jpg" alt="Otel odasında hazırlanan konaklama hizmetleri" width="1672" height="941" /><div className="stay-panel-content"><button className="stay-close" type="button" onClick={() => setSelected(null)} aria-label="İşlem panelini kapat"><X size={20} /></button><span className="eyebrow">Oda {selected.odaNumarasi} · Konaklama #{selected.konaklamaId}</span><h2 id="stay-heading">{selected.ad} {selected.soyad}</h2><div className="stay-total" aria-live="polite"><span>Oda <strong>{total ? money(Number(total.odaTutari)) : '…'}</strong></span><span>Hizmet <strong>{total ? money(Number(total.hizmetTutari)) : '…'}</strong></span><span>Toplam <strong>{total ? money(Number(total.toplam)) : '…'}</strong></span></div><form className="service-form" onSubmit={addService}><label htmlFor="service">Ek hizmet</label><select id="service" name="hizmetId" required>{services.map(service => <option key={service.id} value={service.id}>{service.ad} · {money(Number(service.birimFiyat))}</option>)}</select><label htmlFor="quantity">Adet</label><input id="quantity" name="adet" type="number" min="1" max="99" defaultValue="1" required /><button type="submit" disabled={busyId !== null || services.length === 0}><Plus size={17} aria-hidden="true" /> Hizmet ekle</button></form>{selected.tur === 'cikis' && <div className="checkout-actions"><p>Ödeme türünü seçerek konaklamayı kapatın.</p><button type="button" onClick={() => checkOut('nakit')} disabled={busyId !== null}>Nakit ödeme</button><button type="button" onClick={() => checkOut('kart')} disabled={busyId !== null}>Kartla ödeme</button></div>}</div></section>}
       </>}
-    </div>
+    </div>}
   </main>
 }

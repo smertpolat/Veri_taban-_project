@@ -181,6 +181,26 @@ h1 em{color:#f4d9a3;font-weight:500}
 .staff-panel{padding:30px;background:#fff;border:1px solid #e5edeb;border-radius:20px;box-shadow:0 10px 34px rgba(20,59,65,.055)}
 .staff-panel-heading{margin-bottom:25px}
 .staff-panel-heading h2{font-size:31px}
+.manager-workspace+.manager-body{padding-top:16px}
+.manager-nav,.manager-actions,.manager-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.manager-toolbar{justify-content:space-between;margin:24px 0 16px}
+.manager-toolbar h3,.manager-editor h4,.manager-actions p{margin:0}
+.manager-toolbar h3{font-size:25px}
+.manager-nav button,.manager-toolbar button,.manager-actions button{min-height:44px;padding:8px 14px;border:1px solid #c9dad7;border-radius:9px;background:#fff;color:#173d46;font-weight:700}
+.manager-nav button:hover,.manager-actions button:hover{border-color:#0d5963}
+.manager-nav button[aria-pressed=true],.manager-toolbar .manager-primary,.manager-actions .manager-primary{background:#123d46;color:#fff;border-color:#123d46}
+.manager-actions .manager-danger{background:#902c29;color:#fff;border-color:#902c29}
+.manager-editor{padding:18px;margin-bottom:16px;border:1px solid #c9dad7;border-radius:12px;background:#f4f7f6}
+.manager-editor h4{font-size:22px;margin-bottom:12px}
+.manager-editor fieldset{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px;padding:0;margin:0 0 16px;border:0;min-width:0}
+.manager-editor label{display:grid;align-content:start;gap:6px;min-width:0;font-weight:700}
+.manager-editor :is(input,select,textarea){min-width:0;width:100%;min-height:44px;padding:8px 10px;border:1px solid #b6ccc7;border-radius:8px;background:#fff;color:#17313a;font:inherit;font-weight:400}
+.manager-editor textarea{resize:vertical}
+.manager-list{display:grid;gap:10px;list-style:none;margin:0;padding:0}
+.manager-list li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;padding:14px;border:1px solid #e5edeb;border-radius:12px}
+.manager-list dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,108px),1fr));flex:1 1 420px;gap:12px;margin:0;min-width:0}
+.manager-list dt{font-size:.84rem;color:#4c6568}
+.manager-list dd{margin:3px 0 0;font-weight:700;overflow-wrap:anywhere}
 .staff-room-grid,.movement-list{list-style:none;margin:0;padding:0}
 .staff-room-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .staff-room-grid li{display:flex;min-width:0;overflow:hidden;border:1px solid #e5edeb;border-radius:12px;background:#fff;transition:transform .2s,box-shadow .2s}
