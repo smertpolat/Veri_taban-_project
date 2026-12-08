@@ -370,4 +370,8 @@ Geliştirme sırasında geçici PostgreSQL üzerinde kayıt/giriş, tekrar kayı
 
 [Postman koleksiyonunu](docs/Otel.postman_collection.json) içe aktar. Koleksiyon değişkenlerinde yerel API adresini, test hesaplarını, tarihleri ve oda kimliklerini doldur. Her rol için giriş isteği JWT'yi, oluşturma istekleri ise dönen kayıt kimliğini ilgili değişkene yazar. Rezervasyon iptali ve check-out için ayrı test rezervasyonları kullan.
 
+İstekleri senaryo sırasına göre çalıştır. Resepsiyon akışı için önce giriş tarihi bugün olan bir rezervasyon oluştur, ardından check-in, ek hizmet, tutar ve check-out isteklerini gönder. Yönetim testinde oda ve sezon fiyatı gibi bağlı kayıtları oda tipinden önce sil. Silme ve ödeme isteklerini test verileriyle çalıştır.
+
+Teslim kontrolünde şema boş bir PostgreSQL veritabanına kuruldu ve `database/test_islemler.sql` başarılı oldu. Aynı veritabanında 44 farklı koleksiyon isteği Newman ile çalıştırıldı. Tekrar çalıştırılan istekler dahil 48 HTTP durum doğrulaması geçti.
+
 [Arayüz demosu](docs/otel-demo.webm) giriş ekranını, misafir rezervasyonunu, resepsiyon hizmet kaydını, konaklama geçmişini ve yönetici kayıtlarını gösterir.
