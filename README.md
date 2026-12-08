@@ -2,6 +2,55 @@
 
 Projenin veritabanı PostgreSQL, backend uygulaması Java 21 ve Spring Boot ile geliştiriliyor. Veritabanı erişiminde JdbcTemplate kullanılıyor.
 
+## İlk kurulum ve çalıştırma
+
+Bu adımlar Windows ve PowerShell içindir. Git, PostgreSQL 14 veya üzeri, SQL betiklerini çalıştırmak için DBeaver ya da `psql` ve çalışan Docker Desktop gerekir. Docker ile çalıştırırken Java, Maven ve Node.js'i bilgisayara ayrıca kurmak gerekmez.
+
+1. Depoyu klonla ve proje köküne gir.
+
+   ```powershell
+   git clone https://github.com/smertpolat/Veri_taban-_project.git
+   Set-Location Veri_taban-_project
+   ```
+
+2. Yerel PostgreSQL sunucusunda `postgres` kullanıcısıyla bağlan. DBeaver'da `postgres` veritabanına bağlıyken `CREATE DATABASE otel_db;` komutunu çalıştır. Ardından SQL editörünü yeni `otel_db` veritabanına bağla ve [PostgreSQL kurulumu](#postgresql-kurulumu) bölümündeki dört betiği sırasıyla çalıştır. Daha önce kurulmuş bir veritabanında bu adımı atla.
+3. `compose.yaml` dosyasının yanına `.env` adlı bir metin dosyası oluştur. Örnek değerin yerine yerel `postgres` kullanıcısının parolasını yaz.
+
+   ```dotenv
+   OTEL_DB_PASSWORD='yerel-postgresql-parolan'
+   ```
+
+4. İlk kurulumda [Docker ile ilk yönetici hesabı](#docker-ile-ilk-yönetici-hesabı) adımını uygula. Ardından servisleri başlat.
+
+   ```powershell
+   docker compose up --build -d
+   docker compose ps
+   Invoke-RestMethod 'http://localhost:5173/api/oda-tipleri'
+   ```
+
+   Son komut örnek oda tiplerini döndürür. Spring Boot henüz açılıyorsa birkaç saniye sonra yeniden çalıştır.
+
+5. [Uygulamayı](http://localhost:5173) aç. Misafir hesabı için **Hesabım yok, kayıt ol** seçeneğini kullan. Yönetici olarak oluşturduğun hesapla gir. Resepsiyon hesabı oluşturmak için **Kayıt yönetimi → Personel** bölümünde görevi **Resepsiyon** olan bir kayıt aç ve **Hesap aç** seçeneğini kullan.
+
+### Docker ile ilk yönetici hesabı
+
+SQL betiklerini çalıştırdıktan ve `.env` dosyasını oluşturduktan sonra proje kökünde aşağıdaki komutları çalıştır. PowerShell 7 gerekir. Kullanıcı adı için 3–50 karakter seç. Harf, rakam, nokta, alt çizgi ve kısa çizgi kullanılabilir. Parola en az 8 karakter ve en fazla 72 UTF-8 baytı olmalıdır.
+
+```powershell
+$env:OTEL_ADMIN_USERNAME = Read-Host 'Yönetici kullanıcı adı'
+$env:OTEL_ADMIN_PASSWORD = Read-Host 'Yönetici parolası' -MaskInput
+docker compose build backend
+docker compose run --rm --no-deps -e SPRING_PROFILES_ACTIVE=ilk-yonetici -e OTEL_ADMIN_USERNAME -e OTEL_ADMIN_PASSWORD backend
+```
+
+Backend bu komutta ön planda çalışır. Başlangıç tamamlandığında ve günlükte hata görünmüyorsa `Ctrl+C` ile kapat. Yönetici hesabı PostgreSQL'de saklanır. Geçici değişkenleri kaldır ve [ilk kurulumun 4. adımındaki](#ilk-kurulum-ve-çalıştırma) normal başlatma komutlarına dön.
+
+```powershell
+Remove-Item Env:OTEL_ADMIN_USERNAME, Env:OTEL_ADMIN_PASSWORD
+```
+
+Aynı veritabanında bir yönetici zaten varsa kurulum profili yeni hesap açmaz. İlk yönetici hesabı için yerel dosyalara veya Git'e parola eklemek gerekmez.
+
 ## Mevcut durum ve mimari
 
 - `database/` içinde şema, örnek veri, tetikleyici, prosedür, görünüm ve SQL test betikleri bulunur.
@@ -107,6 +156,15 @@ Invoke-RestMethod 'http://127.0.0.1:8080/api/odalar/musait?giris=2027-06-01&ciki
 ```
 
 Controller isteği alır, Service tarih aralığını ve oda tipi kimliğini doğrular, Repository `bos_odalari_listele` prosedürünü çağırıp imleci aynı transaction içinde okur.
+
+### Docker olmadan React arayüzü
+
+Backend `127.0.0.1:8080` adresinde çalışırken Node.js 22.12 veya üzeri ve npm ile proje kökünden aşağıdaki komutları çalıştır. Arayüzü [localhost:5173](http://localhost:5173) adresinde aç. Vite, API isteklerini yerel backend'e yönlendirir.
+
+```powershell
+npm --prefix frontend ci
+npm --prefix frontend run dev -- --port 5173 --strictPort
+```
 
 ### Misafir kaydı ve giriş
 
