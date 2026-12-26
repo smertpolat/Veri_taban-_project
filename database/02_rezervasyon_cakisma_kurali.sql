@@ -10,8 +10,8 @@ $$;
 
 CREATE EXTENSION IF NOT EXISTS btree_gist;
 
--- The upper bound is exclusive: a departure date can be the next arrival date.
--- The exclusion constraint also protects against concurrent inserts and updates.
+-- Çıkış günü aralığa dahil değildir. Yeni misafir aynı gün giriş yapabilir.
+-- EXCLUDE kısıtı eşzamanlı ekleme ve güncellemelerde de çakışmayı önler.
 ALTER TABLE public.rezervasyon
     ADD CONSTRAINT rezervasyon_oda_tarih_cakismasi
     EXCLUDE USING gist (

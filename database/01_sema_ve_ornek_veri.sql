@@ -1,6 +1,6 @@
 BEGIN;
 
--- Protect other databases when this script is run from DBeaver.
+-- DBeaver’da yanlış veritabanı seçilirse betiği durdur.
 DO $$
 BEGIN
     IF current_database() <> 'otel_db' THEN
@@ -146,7 +146,7 @@ JOIN oda_tipi t ON t.ad = CASE
     ELSE 'Suit'
 END;
 
--- These records are fictional and use a domain reserved for examples.
+-- Bu kayıtlar kurgusaldır. E-posta adreslerinde örnekler için ayrılmış alan adı kullanılır.
 INSERT INTO misafir (ad, soyad, kimlik_no, telefon, eposta, dogum_tarihi)
 SELECT 'Misafir ' || s.no, 'Ornek', 'TEST-' || s.no,
        '000' || lpad(s.no::text, 7, '0'),
@@ -160,7 +160,7 @@ FROM oda_tipi;
 INSERT INTO ek_hizmet (ad, birim_fiyat)
 VALUES ('Kahvalti', 250), ('Spa', 800), ('Otopark', 120), ('Oda servisi', 350);
 
--- Ten non-overlapping reservations per room, each separated by one night.
+-- Her oda için aralarında birer gece boşluk bulunan 10 rezervasyon oluştur.
 INSERT INTO rezervasyon (misafir_id, oda_id, giris_tarihi, cikis_tarihi, kisi_sayisi, durum)
 SELECT m.id, o.id, DATE '2027-06-01' + s.tur * 3,
        DATE '2027-06-03' + s.tur * 3, 2, 'onayli'

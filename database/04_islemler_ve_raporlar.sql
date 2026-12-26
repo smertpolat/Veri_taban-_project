@@ -27,14 +27,14 @@ CREATE TRIGGER odeme_islem_log
 AFTER INSERT OR UPDATE OR DELETE ON public.odeme
 FOR EACH ROW EXECUTE FUNCTION public.degisikligi_kaydet();
 
--- A room type may have at most one price per night.
+-- Her oda tipi için bir gecede en fazla bir sezon fiyatı geçerli olabilir.
 ALTER TABLE public.sezon_fiyati ADD CONSTRAINT sezon_fiyati_tarih_cakismasi
 EXCLUDE USING gist (
     oda_tipi_id WITH =,
     daterange(baslangic_tarihi, bitis_tarihi, '[)') WITH &&
 );
 
--- Room number and guest email already have unique indexes from the schema.
+-- Şemadaki UNIQUE kısıtları oda numarası ve misafir e-postası için benzersiz indeksler oluşturur.
 CREATE INDEX rezervasyon_tarih_idx ON public.rezervasyon (giris_tarihi, cikis_tarihi);
 CREATE INDEX konaklama_hizmeti_konaklama_idx ON public.konaklama_hizmeti (konaklama_id);
 CREATE INDEX odeme_islem_zamani_idx ON public.odeme (islem_zamani);
@@ -63,7 +63,7 @@ LEFT JOIN LATERAL (
     ORDER BY k.islem_zamani DESC LIMIT 1
 ) temizlik ON true;
 
--- Fetch the result cursor in the same transaction as CALL.
+-- CALL ile açılan imleçten sonuçları aynı işlem içinde FETCH ile oku.
 CREATE PROCEDURE public.bos_odalari_listele(
     IN p_giris date, IN p_cikis date, IN p_oda_tipi_id bigint, INOUT sonuc refcursor
 )
@@ -129,7 +129,7 @@ BEGIN
         RAISE EXCEPTION 'Rapor ayi zorunludur.' USING ERRCODE = '22023';
     END IF;
 
-    -- Occupancy uses reserved nights for stays that actually started.
+    -- Doluluk hesabında giriş yapılmış konaklamaların planlanan gece sayısı kullanılır.
     SELECT coalesce(sum(least(r.cikis_tarihi, bitis) - greatest(r.giris_tarihi, baslangic)), 0)
     INTO dolu_oda_gecesi
     FROM public.konaklama k JOIN public.rezervasyon r ON r.id = k.rezervasyon_id
@@ -143,7 +143,7 @@ BEGIN
 END;
 $$;
 
--- CALL is atomic. The room state trigger runs in the same transaction.
+-- CALL tek bir işlem olarak yürütülür. Oda durumu tetikleyicisi de aynı işlem içinde çalışır.
 CREATE PROCEDURE public.konaklamayi_kapat(
     IN p_konaklama_id bigint, IN p_personel_id bigint, IN p_odeme_turu text
 )
