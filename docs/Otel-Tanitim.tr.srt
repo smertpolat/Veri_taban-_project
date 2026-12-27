@@ -1,0 +1,299 @@
+1
+00:00:00,218 --> 00:00:02,956
+Bir oda aynı gece iki kişiye satılabilir
+mi?
+
+2
+00:00:02,956 --> 00:00:06,899
+Peki ödeme başarısız olursa, misafirin
+çıkışı yapılmış sayılır mı?
+
+3
+00:00:06,899 --> 00:00:11,115
+Sadık Mert Polat'ın otel rezervasyon
+projesinde bu iki sorunun yanıtını
+
+4
+00:00:11,115 --> 00:00:12,429
+testlerle görelim.
+
+5
+00:00:13,193 --> 00:00:17,717
+Misafir, uygun oda tipini ve tarihleri
+seçip rezervasyon oluşturuyor.
+
+6
+00:00:17,717 --> 00:00:20,855
+Resepsiyon, konaklamaya ek hizmet
+girebiliyor.
+
+7
+00:00:20,855 --> 00:00:24,354
+Yönetici ise oda tanımlarını ve fiyatları
+yönetiyor.
+
+8
+00:00:25,117 --> 00:00:27,561
+Test için tek bir işlem başlatıyoruz.
+
+9
+00:00:27,561 --> 00:00:32,449
+Demo dokuz yüz bir numaralı oda için bugün
+başlayan, bir gecelik bir rezervasyon
+
+10
+00:00:32,449 --> 00:00:33,358
+ekliyoruz.
+
+11
+00:00:33,358 --> 00:00:37,451
+Eksi işaretli kimlikler, test satırlarını
+ayırt etmemizi sağlıyor.
+
+12
+00:00:38,214 --> 00:00:42,760
+Şimdi ilk kaydın oda, giriş ve çıkış
+bilgilerini olduğu gibi kopyalayalım.
+
+13
+00:00:42,760 --> 00:00:45,715
+Sadece rezervasyonun kimliğini
+değiştiriyoruz.
+
+14
+00:00:45,715 --> 00:00:49,806
+Ekrandaki çakışma uyarısına ve hemen
+altındaki sayıya dikkat edin.
+
+15
+00:00:49,806 --> 00:00:51,511
+İkinci kayıt reddedildi.
+
+16
+00:00:51,511 --> 00:00:52,988
+Tek rezervasyon var.
+
+17
+00:00:53,752 --> 00:00:55,636
+Bu engelin iki katmanı var.
+
+18
+00:00:55,636 --> 00:00:58,890
+Tetikleyici, çakışmayı bulduğunda açıklama
+veriyor.
+
+19
+00:00:58,890 --> 00:01:03,572
+İki istek aynı anda gelirse, dışlama kısıtı
+da çakışan kayıtları engelliyor.
+
+20
+00:01:03,572 --> 00:01:08,426
+Çıkış günü aralığa dahil olmadığı için o
+gün başka bir misafir giriş yapabilir.
+
+21
+00:01:09,189 --> 00:01:12,796
+İlk görünüm, bugün giriş yapacak misafiri
+gösteriyor.
+
+22
+00:01:12,796 --> 00:01:14,997
+İkinci görünümde oda hâlâ boş.
+
+23
+00:01:14,997 --> 00:01:19,582
+Çünkü odayı ayırmakla, misafirin otele
+giriş yapması farklı işlemler.
+
+24
+00:01:20,346 --> 00:01:23,331
+Şimdi konaklama tablosuna tek satır
+ekliyoruz.
+
+25
+00:01:23,331 --> 00:01:27,465
+Aynı oda sorgusunu tekrarladığımızda, boş
+olan oda dolu görünüyor.
+
+26
+00:01:27,465 --> 00:01:30,680
+Oda için ayrıca bir güncelleme komutu
+göndermedik.
+
+27
+00:01:31,443 --> 00:01:35,533
+Bu değişikliğin kaynağı, ekleme sonrasında
+çalışan tetikleyici.
+
+28
+00:01:35,533 --> 00:01:40,037
+Fonksiyon, rezervasyonun onaylı ve odanın
+boş olduğunu kontrol ediyor.
+
+29
+00:01:40,037 --> 00:01:44,067
+Girişte odayı dolu, çıkışta ise temizlikte
+olarak işaretliyor.
+
+30
+00:01:44,831 --> 00:01:47,312
+Saklı yordamı çağırarak hesabı alalım.
+
+31
+00:01:47,312 --> 00:01:50,018
+Bir gecelik oda bedeli bin sekiz yüz lira.
+
+32
+00:01:50,018 --> 00:01:52,836
+Ek hizmet olmadığı için hizmet tutarı
+sıfır.
+
+33
+00:01:52,836 --> 00:01:54,979
+Toplam ödeme bin sekiz yüz lira.
+
+34
+00:01:55,742 --> 00:01:59,073
+Çıkış yordamında önce açık konaklama
+kilitleniyor.
+
+35
+00:01:59,073 --> 00:02:04,009
+Ardından çıkış zamanı yazılıyor, ödeme
+ekleniyor ve rezervasyon tamamlanıyor.
+
+36
+00:02:04,009 --> 00:02:07,458
+Şimdi tam ortada, ödeme adımında hata
+oluşturacağız.
+
+37
+00:02:08,221 --> 00:02:11,226
+Ödeme türü olarak geçersiz bir değer
+gönderdik.
+
+38
+00:02:11,226 --> 00:02:14,175
+Ödeme tablosunun kontrol kısıtı bunu
+reddetti.
+
+39
+00:02:14,175 --> 00:02:19,278
+Hata yakalandığında, aynı blok içinde daha
+önce yazılan çıkış zamanı da geri alındı.
+
+40
+00:02:20,041 --> 00:02:22,519
+Sonucu dört alandan okuyabiliriz.
+
+41
+00:02:22,519 --> 00:02:27,285
+Çıkış zamanı boş, oda dolu, rezervasyon
+onaylı ve ödeme sayısı sıfır.
+
+42
+00:02:27,285 --> 00:02:31,034
+Yani başarısız tahsilat, konaklamayı yarım
+kapatmadı.
+
+43
+00:02:31,798 --> 00:02:35,047
+Bu kez aynı konaklama için kartla ödeme
+alıyoruz.
+
+44
+00:02:35,047 --> 00:02:36,583
+Çıkış zamanı oluştu.
+
+45
+00:02:36,583 --> 00:02:42,018
+Oda temizliğe geçti, rezervasyon tamamlandı
+ve bin sekiz yüz liralık ödeme kaydedildi.
+
+46
+00:02:42,782 --> 00:02:44,831
+İşlem günlüğünde üç satır var.
+
+47
+00:02:44,831 --> 00:02:46,538
+Önce rezervasyon açıldı.
+
+48
+00:02:46,538 --> 00:02:51,262
+Sonra ödeme eklendi ve rezervasyon onaylı
+durumdan tamamlandı durumuna geçti.
+
+49
+00:02:51,262 --> 00:02:54,734
+Günlük satırlarını tetikleyiciler otomatik
+oluşturuyor.
+
+50
+00:02:55,497 --> 00:02:58,978
+Uygulamada çıkış isteği, resepsiyon
+adresine geliyor.
+
+51
+00:02:58,978 --> 00:03:00,807
+Servis işlemi başlatıyor.
+
+52
+00:03:00,807 --> 00:03:06,057
+Veri erişim katmanı, konaklama numarasını,
+personel numarasını ve ödeme türünü aynı
+
+53
+00:03:06,057 --> 00:03:08,771
+saklı yordama parametre olarak iletiyor.
+
+54
+00:03:09,535 --> 00:03:12,576
+Peki bir misafir çıkış isteği gönderebilir
+mi?
+
+55
+00:03:12,576 --> 00:03:16,729
+Sunucu, imzalı erişim belirtecini
+doğrulayıp rolü kontrol ediyor.
+
+56
+00:03:16,729 --> 00:03:19,419
+Bu adres için resepsiyon rolü gerekiyor.
+
+57
+00:03:19,419 --> 00:03:21,700
+Misafir rolü bu yetkiyi vermiyor.
+
+58
+00:03:22,464 --> 00:03:27,269
+Son olarak aynı tarih sorgusunu yüz bir bin
+beş yüz satırda iki kez çalıştırdık.
+
+59
+00:03:27,269 --> 00:03:28,834
+İlkinde tablo tarandı.
+
+60
+00:03:28,834 --> 00:03:33,472
+İkinci denemede, giriş ve çıkış tarihlerini
+birlikte tutan indeks kullanıldı.
+
+61
+00:03:33,472 --> 00:03:37,942
+Bu ölçümde sorgu süresi dört milisaniyeden
+bir milisaniyenin altına düştü.
+
+62
+00:03:38,706 --> 00:03:43,978
+En sondaki geri alma komutu, başarılı ödeme
+dahil tüm deneme kayıtlarını kaldırıyor.
+
+63
+00:03:43,978 --> 00:03:46,087
+Kalan demo odası sayısı sıfır.
+
+64
+00:03:46,087 --> 00:03:50,480
+Böylece aynı test, kalıcı bir rezervasyon
+bırakmadan tekrarlanabilir.
