@@ -2,6 +2,8 @@
 
 Projenin veritabanı PostgreSQL, backend uygulaması Java 21 ve Spring Boot ile geliştiriliyor. Veritabanı erişiminde JdbcTemplate kullanılıyor.
 
+[Proje tanıtımı ve veritabanı testlerini YouTube’da izle](https://youtu.be/PB3eQEfcVNI)
+
 ## İlk kurulum ve çalıştırma
 
 Bu adımlar Windows ve PowerShell içindir. Git, PostgreSQL 14 veya üzeri, SQL betiklerini çalıştırmak için DBeaver ya da `psql` ve çalışan Docker Desktop gerekir. Docker ile çalıştırırken Java, Maven ve Node.js'i bilgisayara ayrıca kurmak gerekmez.
